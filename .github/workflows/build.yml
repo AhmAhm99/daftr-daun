@@ -54,6 +54,19 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Replace app icon
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y librsvg2-bin imagemagick
+          mkdir -p icon_build
+          rsvg-convert -w 1024 -h 1024 icon.svg -o icon_build/icon-1024.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d="${pair%%:*}"; s="${pair##*:}"
+            mkdir -p "android/app/src/main/res/mipmap-$d"
+            convert icon_build/icon-1024.png -resize ${s}x${s} "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$d/ic_launcher.png" "android/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Harden and set version
         run: |
           sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
