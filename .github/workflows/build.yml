@@ -29,7 +29,14 @@ jobs:
           cat > minify.cjs <<'JSEOF'
           const fs = require('fs');
           const esbuild = require('esbuild');
-          let html = fs.readFileSync('index.html', 'utf8');
+          const path = require('path');
+          const files = fs.readdirSync('.');
+          const srcName = files.find(f => /^index.*\.html$/i.test(f));
+          const iconName = files.find(f => /^icon.*\.png$/i.test(f));
+          if (!srcName) { console.error('no index*.html found in repo root'); process.exit(1); }
+          if (!iconName) { console.error('no icon*.png found in repo root'); process.exit(1); }
+          if (iconName !== 'icon.png') fs.copyFileSync(iconName, 'icon.png');
+          let html = fs.readFileSync(srcName, 'utf8');
           html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
             if (!code.includes('STORAGE_KEY')) return m;
             const out = esbuild.transformSync(code, { minify: true, target: 'es2019', legalComments: 'none' }).code;
