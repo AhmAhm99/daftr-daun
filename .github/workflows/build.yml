@@ -63,6 +63,19 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Pin BouncyCastle version (fix jar cache race)
+        run: |
+          cat >> android/build.gradle <<'EOF'
+
+          allprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.bouncycastle:bcprov-jdk18on:1.80'
+                  }
+              }
+          }
+          EOF
+
       - name: Replace app icon
         run: |
           sudo apt-get update -y && sudo apt-get install -y imagemagick
