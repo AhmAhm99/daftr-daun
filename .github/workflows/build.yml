@@ -59,7 +59,6 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npm install capacitor-native-biometric --legacy-peer-deps
           npm install @capgo/capacitor-printer --legacy-peer-deps
-          npm install capacitor-webview-print --legacy-peer-deps
           npx cap init "دفتر ديون" com.ahmahm99.debtledger --web-dir www
           npx cap add android
           npx cap sync android
