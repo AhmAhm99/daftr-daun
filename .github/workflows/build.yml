@@ -94,12 +94,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-parallel --no-build-cache
 
       - name: Build release AAB (for Google Play)
         working-directory: android
         run: |
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease --no-parallel --no-build-cache
 
       - name: Sign APK and AAB
         env:
