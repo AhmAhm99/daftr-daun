@@ -63,14 +63,16 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Pin BouncyCastle version (fix jar cache race)
+      - name: Pin BouncyCastle version (fix jar cache conflict)
         run: |
           cat >> android/build.gradle <<'EOF'
 
           allprojects {
               configurations.all {
-                  resolutionStrategy {
-                      force 'org.bouncycastle:bcprov-jdk18on:1.80'
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == 'org.bouncycastle') {
+                          details.useTarget group: 'org.bouncycastle', name: 'bcprov-jdk18on', version: '1.80'
+                      }
                   }
               }
           }
